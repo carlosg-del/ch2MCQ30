@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 2 – Data Transmission | IGCSE Computer Science</title>
+<style>
+:root{--ink:#172033;--muted:#667085;--line:#d9e0ea;--paper:#f4f6fa;--blue:#2457a7;--blue2:#eaf1ff;--green:#16794b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+header{background:#172b4d;color:white;padding:28px 20px}header .wrap,main{max-width:900px;margin:auto}
+.kicker{text-transform:uppercase;letter-spacing:.12em;font-size:.76rem;color:#c8d8f5;font-weight:700}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:7px 0}
+header p{margin:8px 0 0;color:#dce6f6}
+main{padding:22px 16px 60px}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.progress-wrap{height:8px;background:#e0e6ef;border-radius:20px;overflow:hidden;margin:10px 0 18px}
+#progress{height:100%;width:0;background:var(--blue);transition:width .2s}
+.panel,.question{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 2px 8px #17203308}
+.panel h2{font-size:1.05rem;margin:0 0 8px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem}
+.stat strong{color:var(--ink)}
+.question{padding:22px}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}
+.qnum{font-weight:800;color:var(--blue)}
+.topic{font-size:.78rem;color:#475467;background:#f0f3f8;border-radius:20px;padding:4px 10px}
+.prompt{font-size:1.08rem;font-weight:650;margin:0 0 16px}
+.options{display:grid;gap:9px}
+.option{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;transition:.15s}
+.option:hover{border-color:#8aa8dc;background:#f8faff}
+.option input{margin-top:5px;accent-color:var(--blue);flex:0 0 auto}
+.option.selected{border-color:var(--blue);background:var(--blue2)}
+.option.correct{border-color:#42a879;background:#edfaf3}
+.option.incorrect{border-color:#e58b83;background:#fff1f0}
+.feedback{display:none;margin-top:14px;padding:12px 14px;border-radius:9px;font-size:.94rem}
+.feedback.show{display:block}.feedback.good{background:#edfaf3;color:#135c3a}.feedback.bad{background:#fff1f0;color:#8e2018}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+button{border:0;border-radius:9px;padding:11px 17px;font-weight:700;font-size:.95rem;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#e9edf4;color:#24324a}.primary:disabled{opacity:.45;cursor:not-allowed}
+#results{display:none}.result-score{font-size:2.2rem;font-weight:800;color:var(--blue)}
+.review-item{border-top:1px solid var(--line);padding:12px 0}.review-item strong{display:block}
+.small{color:var(--muted);font-size:.88rem}
+@media print{body{background:white}header{background:white;color:black;padding:10px 0}header p,.kicker{color:#333}.controls,.progress-wrap,.topline button{display:none!important}.panel,.question{box-shadow:none;break-inside:avoid}.feedback{display:block!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="kicker">Cambridge IGCSE Computer Science · Chapter quiz</div><h1>Chapter 2: Data Transmission</h1><p>30 exam-style multiple-choice questions · from the chapter-end exercise themes</p></div></header>
+<main>
+<section class="panel">
+<h2>How to use this quiz</h2>
+<p>Choose the <b>best answer</b> for each question. The distractors are designed around common misunderstandings, so read the wording and units carefully. Submit when you have answered all 30 questions to see your score and explanations.</p>
+<div class="stats"><span class="stat">Questions: <strong>30</strong></span><span class="stat">Suggested time: <strong>30–40 minutes</strong></span><span class="stat">Scoring: <strong>1 mark each</strong></span></div>
+</section>
+<div class="topline"><div><b id="counter">Question 1 of 30</b> <span class="small" id="answered">· 0 answered</span></div><button class="secondary" onclick="window.print()">Print</button></div>
+<div class="progress-wrap"><div id="progress"></div></div>
+<div id="quiz"></div>
+<div class="controls"><button class="secondary" id="prev">Previous</button><button class="primary" id="next">Next question</button><button class="primary" id="submit" style="display:none">Submit quiz</button></div>
+<section class="panel" id="results">
+<h2>Quiz results</h2><div class="result-score" id="score"></div><p id="comment"></p>
+<div class="controls"><button class="primary" onclick="sendReport()">Submit performance report by email</button><button class="secondary" onclick="restart()">Try again</button><button class="secondary" onclick="window.print()">Print results</button></div><p class="small">The email will open in Gmail with your score and answer-by-answer report ready to send.</p>
+<h2>Answer review</h2><div id="review"></div>
+</section>
+</main>
+<script>
+const questions = [{"topic":"Transmission modes","q":"A computer sends print data to a printer. The printer does not send data back to the computer. Which transmission mode is being used?","opts":["Simplex","Half-duplex","Full-duplex","Parallel"],"a":0,"why":"Simplex means data travels in one direction only. Half-duplex and full-duplex both allow two-way communication; parallel describes how many bits are sent at once."},{"topic":"Transmission modes","q":"Two devices can send data to each other, but only one device can transmit at a time. Which mode is this?","opts":["Half-duplex","Simplex","Full-duplex in every possible case","Serial"],"a":0,"why":"Half-duplex allows transmission in both directions, but not simultaneously."},{"topic":"Transmission modes","q":"A network connection allows a computer to send and receive data simultaneously. Which transmission mode does this describe?","opts":["Full-duplex","Half-duplex in every possible case","Simplex","Parallel"],"a":0,"why":"Full-duplex allows data to travel in both directions at the same time."},{"topic":"Transmission methods","q":"Which statement best describes serial data transmission?","opts":["Bits are sent one after another along a single channel","A complete byte is sent simultaneously along eight separate channels","Data can only travel in one direction","Data is always sent in blocks called packets"],"a":0,"why":"Serial transmission sends one bit at a time over a single wire or channel. It can be simplex, half-duplex or full-duplex."},{"topic":"Transmission methods","q":"Why is serial transmission generally more reliable than parallel transmission over long distances?","opts":["It uses fewer wires, reducing interference and the risk of bits arriving out of synchronisation","It sends several bits at the same time, so the receiver can correct any errors","It always uses encryption to protect the data","It does not require the sender and receiver to use the same protocol"],"a":0,"why":"Serial uses fewer wires, reducing external interference. It also avoids the skewing problem that can occur when parallel bits arrive at different times."},{"topic":"Transmission methods","q":"A processor transfers a byte between components inside the computer over very short distances. Which method is most appropriate when speed is important?","opts":["Parallel","Serial","Simplex","Half-duplex"],"a":0,"why":"Parallel transmission sends several bits at the same time and is suitable for short distances, such as internal computer pathways."},{"topic":"Transmission methods","q":"What is meant by data skewing in parallel transmission?","opts":["Bits sent at the same time arrive at different times and may be received out of order","The same data is transmitted twice to improve security","A single bit is sent repeatedly until the receiver acknowledges it in every possible case","The data is encrypted using two different keys"],"a":0,"why":"Data skewing occurs when bits sent along different wires do not arrive in synchronisation. The receiver may therefore reconstruct the data incorrectly."},{"topic":"Transmission methods","q":"A device needs to communicate with a computer using a widely supported standard connection. Which statement about USB is correct?","opts":["USB uses serial data transmission","USB uses parallel data transmission","USB can only transmit data in one direction","USB requires a separate external power supply for every connected device"],"a":0,"why":"USB stands for universal serial bus and uses serial data transmission."},{"topic":"USB","q":"A user plugs a new device into a USB port. What normally happens when the computer detects the device?","opts":["The computer identifies the device and loads the appropriate device driver if available","The computer converts the USB connection into parallel transmission","The computer automatically encrypts every file stored on the device","The computer disables all other connected input and output devices"],"a":0,"why":"The computer detects the device and loads the appropriate device driver so that it can communicate with it. If the driver is unavailable, the user may be prompted to obtain it."},{"topic":"USB","q":"Which is a benefit of USB connections described in the textbook?","opts":["Devices can be detected automatically and suitable drivers can be loaded","USB cables can be any length without signal problems","USB always transfers data faster than an Ethernet connection in every possible case","Every USB connector can be inserted in either orientation"],"a":0,"why":"Automatic device detection and driver loading are benefits. Cable length is limited, USB is not always faster than Ethernet, and only symmetrical connectors such as USB-C fit either way."},{"topic":"USB","q":"A standard USB cable is being used without an extension hub. What maximum cable length is stated in the textbook?","opts":["5 metres","10 metres","20 metres","100 metres"],"a":0,"why":"The textbook states that standard USB supports a maximum cable length of 5 metres; hubs are needed to extend it."},{"topic":"Parity checks","q":"A byte contains five 1-bits. What parity bit is required for even parity?","opts":["1 in this situation in this situation","0","Either 0 or 1","A parity bit cannot be used with five 1-bits"],"a":0,"why":"Five 1-bits is an odd count. Adding a parity bit of 1 makes the total six, which is even."},{"topic":"Parity checks","q":"A byte contains four 1-bits. What parity bit is required for odd parity?","opts":["1","0","Either 0 or 1","The byte must be sent again without a parity bit"],"a":0,"why":"Four 1-bits is even. A parity bit of 1 makes the total number of 1-bits odd."},{"topic":"Parity checks","q":"The sender and receiver agree to use even parity. The received byte contains an odd number of 1-bits. What can the receiver conclude?","opts":["An error has been detected in the received byte","The byte is definitely correct because it contains an odd number of 1-bits","The receiver can identify and correct the exact bit that changed using a single parity check","The sender must have used asymmetric encryption"],"a":0,"why":"With even parity agreed, an odd number of 1-bits indicates that an error has occurred. A single parity check detects an error but cannot identify which bit changed."},{"topic":"Parity checks","q":"What is a limitation of using a single parity bit to check a byte?","opts":["It may fail to detect an even number of bit changes because the overall parity can remain unchanged","It can only be used when data is transmitted in parallel","It automatically corrects every bit that has changed","It requires the data to be sent back to the original sender"],"a":0,"why":"If an even number of bits change, the overall parity may remain the same, so the error can go undetected. A single parity bit does not correct errors."},{"topic":"Parity checks","q":"How does a two-dimensional parity check improve on a simple parity check?","opts":["It checks parity across rows and columns, helping locate a changed bit","It encrypts each byte using a private key","It sends the complete data block back to the sender for comparison","It calculates a single total from all the bytes and discards the original data"],"a":0,"why":"Two-dimensional parity adds row and column parity. The incorrect row and column can identify the position of a changed bit, allowing it to be corrected."},{"topic":"Checksum and echo check","q":"Which sequence correctly describes a checksum being used to check a transmitted data block?","opts":["The sender calculates a value, sends it with the block, and the receiver recalculates and compares the value","The receiver sends the original block back before the sender calculates a value","The sender adds a parity bit to every byte and checks the number of 1-bits","The receiver decrypts the data using a private key and compares it with the plaintext"],"a":0,"why":"The sender calculates a checksum using an agreed algorithm and sends it with the data. The receiver recalculates the checksum and compares the two values; a mismatch leads to a retransmission request."},{"topic":"Checksum and echo check","q":"What happens if the checksum recalculated by the receiver does not match the checksum sent with the data?","opts":["The receiver requests that the data block is transmitted again","The receiver changes the checksum until it matches the original","The receiver assumes the data is correct and deletes the checksum","The sender automatically switches from serial to parallel transmission"],"a":0,"why":"A mismatch indicates a transmission error, so the receiver requests that the block of data is retransmitted."},{"topic":"Checksum and echo check","q":"How does an echo check work?","opts":["The receiver sends the data back and the sender compares it with the original","The sender adds a check digit to the end of every byte","The receiver calculates row and column parity values","The sender encrypts the data and asks the receiver to publish its private key in every possible case"],"a":0,"why":"With an echo check, the data is returned to the sender, which compares the returned copy with the original."},{"topic":"Checksum and echo check","q":"Why is an echo check not considered very reliable?","opts":["If the returned data differs, it is unclear whether the error occurred on the outward or return transmission","It cannot compare the returned data with the original data","It only works when data is transmitted using parallel transmission in every possible case in every possible case","It cannot be used when the sender and receiver are computers"],"a":0,"why":"A difference could have been caused during the original transmission or while the data was being sent back for checking."},{"topic":"Check digits","q":"What is the main purpose of a check digit in a product code or ISBN?","opts":["To help detect errors when a code is entered or scanned in this situation","To check whether a data packet has arrived in the correct order","To encrypt the code so that only the manufacturer can read it","To identify the computer that originally transmitted the code"],"a":0,"why":"A check digit is calculated from the other digits in a code and helps detect data-entry errors such as incorrect, transposed, missing or extra digits."},{"topic":"Check digits","q":"Which statement correctly distinguishes a check digit from a checksum?","opts":["A check digit is used to detect errors in entered codes, while a checksum checks data transmitted in blocks","A check digit is used only for network packets, while a checksum is used only for barcodes in every possible case","A check digit is always one bit, while a checksum is always one byte","A check digit encrypts data, while a checksum decrypts it"],"a":0,"why":"A check digit is appended to a number or code to check data entry. A checksum is an additional value calculated from a block of data to check for transmission errors."},{"topic":"Automatic repeat requests","q":"Which message from the receiver indicates that a data block has been received correctly in an ARQ system?","opts":["A positive acknowledgement","A negative acknowledgement in every possible case","A checksum mismatch","A parity bit"],"a":0,"why":"A positive acknowledgement (ACK) confirms successful receipt. A negative acknowledgement (NAK) indicates a problem."},{"topic":"Automatic repeat requests","q":"What normally happens in an ARQ system if the sender does not receive an acknowledgement within the expected time?","opts":["A timeout occurs and the sender retransmits the data block","The receiver permanently deletes the data block","The sender assumes that the data arrived correctly and stops transmitting","The data is converted from ciphertext into plaintext"],"a":0,"why":"If no acknowledgement is received before the timeout, the sender retransmits the data. This continues until an acknowledgement is received."},{"topic":"Automatic repeat requests","q":"Which feature is central to automatic repeat request (ARQ) error control?","opts":["Acknowledgements and retransmission when data is not confirmed as received","A parity bit added to every byte without any return messages","A check digit appended to every numerical code","The same encryption key being shared by all computers"],"a":0,"why":"ARQ uses acknowledgements, negative acknowledgements and timeouts to determine whether data needs to be retransmitted."},{"topic":"Encryption","q":"What is the main purpose of encrypting data before transmitting it over a network?","opts":["To make the data unreadable to anyone who does not have the appropriate key","To guarantee that no data packet can be lost during transmission in every possible case","To make the data arrive in the same order in which it was sent","To detect every error caused by electrical interference"],"a":0,"why":"Encryption protects confidentiality by converting plaintext into ciphertext that is unreadable without the appropriate key. It does not itself guarantee delivery or error detection."},{"topic":"Encryption","q":"In symmetric encryption, which key is used to encrypt and decrypt the message?","opts":["The same secret key is used for both operations","A public key encrypts and a different private key decrypts","The sender uses a checksum and the receiver uses a parity bit","The receiver uses a key that is generated from the plaintext after transmission"],"a":0,"why":"Symmetric encryption uses the same key for encryption and decryption. The key must be kept secret and securely shared."},{"topic":"Encryption","q":"Why can sharing the key be a security problem with symmetric encryption?","opts":["The secret key must be shared with the recipient and could be intercepted in this situation","The key is automatically sent in plaintext with every data packet","The recipient cannot decrypt a message encrypted with the same key","Symmetric encryption requires the public key to be made available to everybody"],"a":0,"why":"Both sender and recipient need the same secret key. Securely distributing that key is difficult because it could be intercepted."},{"topic":"Encryption","q":"A person wants to send Jane a confidential document using asymmetric encryption. Which key should the sender use to encrypt the document?","opts":["Jane's public key","Jane's private key","The sender's private key","A single secret key shared by both computers"],"a":0,"why":"The sender encrypts the document using the recipient's public key. Jane then decrypts it using her matching private key, which only she knows."},{"topic":"Encryption","q":"Which statement about the keys used in asymmetric encryption is correct?","opts":["The public key can be shared, while the matching private key is kept secret by its owner","The private key is shared with everybody, while the public key is kept secret in every possible case","The same key must be used for both encryption and decryption","The public and private keys are identical and can be used interchangeably"],"a":0,"why":"Asymmetric encryption uses a mathematically linked pair of keys. The public key is made available to others, while the private key is kept secret."}];
+let order = questions.map((_,i)=>i), current=0, answers={}, submitted=false;
+function shuffleOptions(q){
+  const items=q.opts.map((t,i)=>({text:t,correct:i===q.a}));
+  // A deterministic per-question rotation gives a varied, balanced answer position.
+  const shift=[2, 0, 3, 1, 1, 3, 0, 2, 3, 1, 2, 0, 1, 3, 0, 2, 3, 1, 0, 2, 1, 3, 2, 0, 3, 1, 2, 0, 1, 3][q.index];
+  return items.slice(shift).concat(items.slice(0,shift));
+}
+function render(){
+ const q=questions[order[current]]; q.index=order[current];
+ document.getElementById('counter').textContent=`Question ${current+1} of ${questions.length}`;
+ document.getElementById('answered').textContent=`· ${Object.keys(answers).length} answered`;
+ document.getElementById('progress').style.width=`${(Object.keys(answers).length/questions.length)*100}%`;
+ const opts=shuffleOptions(q);
+ const letters=['A','B','C','D'];
+ document.getElementById('quiz').innerHTML=`<section class="question"><div class="qhead"><span class="qnum">QUESTION ${current+1}</span><span class="topic">${q.topic}</span></div><p class="prompt">${q.q}</p><div class="options">${opts.map((o,i)=>`<label class="option ${answers[order[current]]===o.text?'selected':''}"><input type="radio" name="answer" value="${esc(o.text)}" ${answers[order[current]]===o.text?'checked':''}><span><b>${letters[i]}.</b> ${esc(o.text)}</span></label>`).join('')}</div></section>`;
+ document.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener('change',e=>{answers[order[current]]=e.target.value;render()}));
+ document.getElementById('prev').disabled=current===0;
+ document.getElementById('next').style.display=current===questions.length-1?'none':'inline-block';
+ document.getElementById('submit').style.display=current===questions.length-1?'inline-block':'none';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.getElementById('prev').onclick=()=>{if(current>0){current--;render()}};
+document.getElementById('next').onclick=()=>{if(current<questions.length-1){current++;render()}};
+document.getElementById('submit').onclick=()=>{
+ if(Object.keys(answers).length<questions.length){if(!confirm(`You have answered ${Object.keys(answers).length} of ${questions.length}. Submit anyway?`))return;}
+ submitted=true;showResults();
+};
+function showResults(){
+ let score=0; const review=[];
+ questions.forEach((q,i)=>{
+   const correct=q.opts[q.a], chosen=answers[i];
+   if(chosen===correct)score++;
+   review.push(`<div class="review-item"><strong>${i+1}. ${esc(q.q)}</strong><div class="small">Your answer: ${chosen?esc(chosen):'Not answered'}</div><div class="small">Correct answer: <b>${esc(correct)}</b></div><p>${esc(q.why)}</p></div>`);
+ });
+ document.getElementById('quiz').style.display='none';
+ document.querySelector('.controls').style.display='none';
+ document.querySelector('.topline').style.display='none';
+ document.querySelector('.progress-wrap').style.display='none';
+ document.getElementById('results').style.display='block';
+ document.getElementById('score').textContent=`${score} / ${questions.length} (${Math.round(score/questions.length*100)}%)`;
+ document.getElementById('comment').textContent=score>=26?'Excellent work. You have a very secure grasp of this chapter.':score>=22?'Strong result. Review the explanations for the questions you missed.':score>=17?'A sound start, but revisit the topics where you lost marks before attempting the quiz again.':'Use the answer explanations to identify gaps, then revise the chapter and try again.';
+ document.getElementById('review').innerHTML=review.join('');
+}
+function sendReport(){
+ const total=questions.length;
+ let score=0;
+ const topicTotals={}, topicCorrect={};
+ const lines=[];
+ questions.forEach((q,i)=>{
+   const topic=q.topic;
+   topicTotals[topic]=(topicTotals[topic]||0)+1;
+   const correct=q.opts[q.a], chosen=answers[i];
+   if(chosen===correct){score++;topicCorrect[topic]=(topicCorrect[topic]||0)+1;}
+   lines.push(`${i+1}. ${q.topic}\nYour answer: ${chosen||"Not answered"}\nCorrect answer: ${correct}\n${chosen===correct?"Result: Correct":"Result: Incorrect / unanswered"}\n`);
+ });
+ const pct=Math.round(score/total*100);
+ const topicLines=Object.keys(topicTotals).map(t=>`${t}: ${topicCorrect[t]||0}/${topicTotals[t]}`).join("\n");
+ const body=[
+   "Chapter 2: Data Transmission – Quiz Performance Report",
+   `Date: ${new Date().toLocaleString()}`,
+   `Score: ${score}/${total} (${pct}%)`,
+   "",
+   "TOPIC BREAKDOWN",
+   topicLines,
+   "",
+   "QUESTION-BY--QUESTION REPORT",
+   ...lines,
+   "Generated by the Chapter 2 IGCSE Computer Science quiz."
+ ].join("\n");
+ const subject=`IGCSE Computer Science Chapter 2 Quiz – ${score}/${total} (${pct}%)`;
+ const url="https://mail.google.com/mail/?view=cm&fs=1&to=carlosg%40sunwayeducation.info&su="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+ window.open(url,"_blank","noopener");
+}
+function restart(){answers={};current=0;submitted=false;document.getElementById('results').style.display='none';document.getElementById('quiz').style.display='block';document.querySelector('.controls').style.display='flex';document.querySelector('.topline').style.display='flex';document.querySelector('.progress-wrap').style.display='block';render();window.scrollTo(0,0);}
+render();
+</script>
+</body></html>
